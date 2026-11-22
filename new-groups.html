@@ -12,8 +12,8 @@
     <header class="topbar">
       <div>
         <nav class="breadcrumb" aria-label="Breadcrumb"><a href="./index.html">🥑 BeBo 🥑</a><span>/</span><strong>Group mới</strong></nav>
-        <h1>Group mới · 7 ngày</h1>
-        <p class="muted new-groups-intro">Theo dõi hiệu quả các group active mới được thêm vào inventory trong 7 ngày gần nhất.</p>
+        <h1>Group mới</h1>
+        <p class="muted new-groups-intro">Theo dõi hiệu quả các group active mới được thêm vào inventory từ 00:00 ngày 19/11/2026 (giờ VN).</p>
       </div>
       <div class="top-actions">
         <details class="nav-menu">
@@ -31,16 +31,16 @@
     </header>
     <main class="new-groups-main">
       <section class="new-groups-toolbar">
-        <div><span class="new-groups-kicker">ROLLING 7 DAYS</span><strong id="newGroupsRange">—</strong></div>
+        <div><span class="new-groups-kicker">FROM 19/11/2026</span><strong id="newGroupsRange">—</strong></div>
         <label class="toolbar-field"><span>Sort</span><select id="newGroupsSort" class="toolbar-select">
-          <option value="avg_desc">Avg engagement</option><option value="newest">Mới nhất</option><option value="posts_desc">Số bài</option><option value="comments_desc">Comments</option>
+          <option value="join_asc">Thứ tự join</option><option value="avg_desc">Avg engagement</option><option value="newest">Mới nhất</option><option value="posts_desc">Số bài</option><option value="comments_desc">Comments</option>
         </select></label>
       </section>
       <section id="newGroupsSummary" class="new-groups-summary" aria-label="7-day new group summary"></section>
       <section class="new-groups-panel">
         <div class="new-groups-panel-head"><div><h2>Performance group mới</h2><p>Pending tính vào số bài nhưng không tính reaction/engagement cho tới khi được duyệt.</p></div><strong id="newGroupsCount">—</strong></div>
         <div class="table-wrap"><table class="new-groups-table"><thead><tr><th>Group</th><th>Added</th><th>Tier</th><th>Posts</th><th>Like</th><th>Comment</th><th>Share</th><th>Avg / post</th><th>Best post</th></tr></thead><tbody id="newGroupsRows"></tbody></table></div>
-        <div id="newGroupsEmpty" class="new-groups-empty hidden">Không có group active mới trong 7 ngày gần nhất.</div>
+        <div id="newGroupsEmpty" class="new-groups-empty hidden">Không có group active mới từ 00:00 ngày 19/11/2026 (giờ VN).</div>
       </section>
     </main>
   </div>
