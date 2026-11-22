@@ -254,3 +254,14 @@ Conversation memory is never authoritative for allocating a new HH ID when the d
 - Todo keeps only three primary sections: **Đăng hôm nay**, **Action Radar**, and **Tìm thêm Group**.
 - The former **Group cần thêm dữ liệu** section is removed from the UI and from Todo snapshot/cache persistence.
 - Group-data sufficiency may still inform internal ranking or Action Radar logic, but it must not reappear as a separate Todo block unless explicitly requested.
+
+
+## 23. New Groups 7-day performance page
+
+- The dashboard includes a **Group mới** page for operational follow-up of active groups added to inventory within the rolling last 7 days.
+- Group age uses `discovered_at` when present and falls back to `created_at`.
+- Only `posting_status='active'` groups appear on this page; paused/left groups remain excluded.
+- The page shows post volume, Like, Comment, Share, average engagement per measured post, best post, tier, and pending count.
+- `pending_approval` posts count toward post volume but are excluded from reaction totals, average engagement, best-post selection, and other performance signals until approved.
+- Reaction values come from the latest `post_metrics` snapshot per `post_history_id`, consistent with Metrics/Analysis behavior.
+- The page is read-only and requires no new database column or schema migration.
