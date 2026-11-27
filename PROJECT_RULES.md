@@ -276,6 +276,8 @@ Conversation memory is never authoritative for allocating a new HH ID when the d
 - Supported filters are group name, minimum comments, and case-insensitive content keyword search.
 - Supported sorts are Most Discussed, Newest, and Most Reactions.
 - Attachment display prefers `attachments[].fullUrl` and falls back to `attachments[].url`.
-- Image previews use a 4:3 card crop; clicking an image opens the original attachment URL in the page lightbox.
+- Viral Feed uses an avocado-themed visual layer scoped only to this page, with subtle motion and reduced-motion support.
+- Desktop feed layout is 3 cards per row; it collapses to 2 columns on tablet and 1 column on mobile.
+- Image previews use a wide 16:10 crop sized to balance image and text content; clicking an image opens the original attachment URL in the page lightbox.
 - The page uses the existing Supabase publishable client configuration from `config.js`; do not duplicate secret credentials.
 - Keep Crawled Feed analytics separate from the dashboard's owned-post analytics in `post_history` / `post_metrics` unless the user explicitly asks to merge them.
