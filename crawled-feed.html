@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Viral Feed · BeBo</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🥑%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body class="crawled-feed-page">
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <nav class="breadcrumb" aria-label="Breadcrumb"><a href="./index.html">🥑 BeBo 🥑</a><span>/</span><strong>Viral Feed</strong></nav>
+        <h1>🥑 Viral Feed</h1>
+        <p class="muted crawled-feed-intro">Bài viết được Extension cào từ Facebook Group và đồng bộ trực tiếp về Supabase.</p>
+      </div>
+      <div class="top-actions">
+        <details class="nav-menu">
+          <summary aria-label="Open navigation" title="Menu">☰</summary>
+          <nav>
+            <a href="./index.html">Home</a>
+            <a href="./posts.html">Report</a>
+            <a href="./report.html">Metrics</a>
+            <a href="./analysis.html">Phân tích</a>
+            <a href="./todo.html">Todo</a>
+            <a href="./new-groups.html">Group mới</a>
+            <a href="./crawled-feed.html">🥑 Viral Feed</a>
+          </nav>
+        </details>
+      </div>
+    </header>
+
+    <main class="crawled-feed-main">
+      <section class="crawled-filters" aria-label="Viral Feed filters">
+        <label class="toolbar-field">
+          <span>Group</span>
+          <select id="crawledGroup" class="toolbar-select">
+            <option value="">Tất cả group</option>
+          </select>
+        </label>
+        <label class="toolbar-field">
+          <span>Min comments</span>
+          <input id="crawledMinComments" class="crawled-input" type="number" inputmode="numeric" min="0" step="1" value="20" />
+        </label>
+        <label class="toolbar-field crawled-search-field">
+          <span>Tìm nội dung</span>
+          <input id="crawledSearch" class="crawled-input" type="search" placeholder="Keyword…" autocomplete="off" />
+        </label>
+        <label class="toolbar-field">
+          <span>Sort</span>
+          <select id="crawledSort" class="toolbar-select">
+            <option value="comments_desc">Most Discussed</option>
+            <option value="newest">Newest</option>
+            <option value="reactions_desc">Most Reactions</option>
+          </select>
+        </label>
+        <button id="crawledRefresh" class="crawled-refresh" type="button">↻ Refresh</button>
+      </section>
+
+      <section class="crawled-meta">
+        <div>
+          <strong id="crawledCount">—</strong>
+          <span>posts</span>
+        </div>
+        <span id="crawledStatus" class="muted" aria-live="polite"></span>
+      </section>
+
+      <section id="crawledGrid" class="crawled-grid" aria-live="polite"></section>
+      <div id="crawledEmpty" class="crawled-empty hidden">Không có bài nào khớp bộ lọc hiện tại.</div>
+    </main>
+  </div>
+
+  <dialog id="crawledLightbox" class="crawled-lightbox">
+    <button id="crawledLightboxClose" class="crawled-lightbox-close" type="button" aria-label="Close image">×</button>
+    <img id="crawledLightboxImage" alt="" />
+    <p id="crawledLightboxAlt"></p>
+  </dialog>
+
+  <script type="module" src="./crawled-feed.js"></script>
+</body>
+</html>

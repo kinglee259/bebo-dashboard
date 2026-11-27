@@ -265,3 +265,17 @@ Conversation memory is never authoritative for allocating a new HH ID when the d
 - `pending_approval` posts count toward post volume but are excluded from reaction totals, average engagement, best-post selection, and other performance signals until approved.
 - Reaction values come from the latest `post_metrics` snapshot per `post_history_id`, consistent with Metrics/Analysis behavior.
 - The page is read-only and requires no new database column or schema migration.
+
+
+## 24. Crawled Feed
+
+- `public.crawled_posts` is the source of truth for externally crawled Facebook Group posts shown on **🥑 Viral Feed**.
+- The Viral Feed page is read-only from the dashboard and must not modify crawled records.
+- Default filter is `comments_count >= 20`.
+- Default sorting is `comments_count DESC` (Most Discussed).
+- Supported filters are group name, minimum comments, and case-insensitive content keyword search.
+- Supported sorts are Most Discussed, Newest, and Most Reactions.
+- Attachment display prefers `attachments[].fullUrl` and falls back to `attachments[].url`.
+- Image previews use a 4:3 card crop; clicking an image opens the original attachment URL in the page lightbox.
+- The page uses the existing Supabase publishable client configuration from `config.js`; do not duplicate secret credentials.
+- Keep Crawled Feed analytics separate from the dashboard's owned-post analytics in `post_history` / `post_metrics` unless the user explicitly asks to merge them.
