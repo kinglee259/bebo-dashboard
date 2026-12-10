@@ -35,7 +35,11 @@
       <h1 id="title">🥑 Bé Bơ Studio · Báo Cáo &amp; KPI</h1>
       <div id="updatedAt" class="muted">Đang tải dữ liệu...</div>
     </div>
-    <button class="btn" id="btnReload" type="button">🔄 Làm mới</button>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button class="btn" id="btnDayToday" type="button" style="border-color:var(--accent);color:var(--accent)">Hôm nay</button>
+      <button class="btn" id="btnDayYest" type="button">Hôm qua</button>
+      <button class="btn" id="btnReload" type="button">🔄 Làm mới</button>
+    </div>
   </div>
 
   <div class="kpis" id="kpis"></div>
@@ -76,7 +80,67 @@
     const SUPABASE_URL = 'https://jsovbthxszhvtnbbvmip.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_e4RshVveMhEGfOaPbo_oBA_M7jTFPFG';
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    async function load(hard = false) {
+    let activeDay = 'today', cachedRoot = null;
+    function renderReport(r, updatedIso) {
+      const s = r.summary || {};
+      document.getElementById('title').textContent = `🥑 Bé Bơ · Báo Cáo ${r.date || ''}`;
+      const ts = (updatedIso || r.syncedAt) ? new Date(updatedIso || r.syncedAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : '—';
+      document.getElementById('updatedAt').textContent = `Cập nhật realtime: ${ts} VN`;
+      const pct = s.totalTarget ? Math.round((s.totalDone / s.totalTarget) * 100) : 0;
+      document.getElementById('kpis').innerHTML = [
+        ['✅ Đã duyệt', `${s.published || 0}${s.publishedAll ? ` (Tổng ${s.publishedAll})` : ''}`, 'var(--green)'],
+        ['⏳ Pending', `${s.pending || 0}${s.pendingOver12h ? ` (${s.pendingOver12h} >12h)` : ''}`, 'var(--yellow)'],
+        ['🕒 Chưa post', s.scheduled || 0, 'var(--blue)'],
+        ['❌ Từ chối', s.rejected || 0, 'var(--red)'],
+        ['🔥 Tương tác', `👍 ${s.reactions || 0} · 💬 ${s.comments || 0}`, '#bef264'],
+        ['🎯 KPI ngày', `${s.totalDone || 0}/${s.totalTarget || 0} (${pct}%)`, 'var(--accent)']
+      ].map(([l, v, c]) => `<div class="kpi"><small>${l}</small><strong style="color:${c}">${v}</strong></div>`).join('');
+
+      const rec = r.recommendations || {};
+      const boost = (rec.boostGroups || []).map((g) => `<div>• <b>${esc(g.group_name)}</b> (${esc(g.tier)}) — thiếu <b style="color:var(--accent)">${g.remaining}</b></div>`).join('') || '<div class="muted">Đã đủ KPI các group chính.</div>';
+      const slow = (rec.slowGroups || []).map((g) => `<div>• <b>${esc(g.group_name)}</b> — treo ${g.stalled_12h} · từ chối ${g.total_rejected ?? g.rejected ?? 0}</div>`).join('') || '<div class="muted">Không có group treo >12h.</div>';
+      const need = Math.ceil((s.totalGap || 0) / 6);
+      const win = `<div>• Kho Win chưa đăng: <b style="color:#bef264">${s.freshWinCount || 0} bài</b></div><div>• Thiếu: <b>${s.totalGap || 0} lượt</b> (~<b>${need}</b> bài × 6 group)</div>`;
+      document.getElementById('recs').innerHTML = `
+        <div class="rec" style="background:rgba(163,230,53,.07);border:1px solid rgba(163,230,53,.28)"><b style="color:#bef264;display:block;margin-bottom:5px">⚡ Nên bơm bài ngay</b>${boost}</div>
+        <div class="rec" style="background:rgba(250,204,21,.07);border:1px solid rgba(250,204,21,.28)"><b style="color:var(--yellow);display:block;margin-bottom:5px">🐢 Group chậm / Cần giảm tải</b>${slow}</div>
+        <div class="rec" style="background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.28)"><b style="color:var(--blue);display:block;margin-bottom:5px">📦 Cân đối kho Win</b>${win}</div>
+      `;
+
+      const fg = r.fastGroups || [];
+      document.getElementById('fastGroups').innerHTML = fg.length
+        ? fg.map((g, i) => `<div style="display:flex;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05)"><span><b>#${i + 1} ${esc(g.group_name)}</b></span><span style="white-space:nowrap;color:var(--green)">${g.approval_mode === 'AUTO_APPROVE' ? 'Auto' : (g.avg_approval_hours ? g.avg_approval_hours + 'h' : '—')} · ${typeof g.approval_rate === 'number' ? g.approval_rate + '%' : '—'} · 💬${g.avg_live_cmts ?? 0}</span></div>`).join('')
+        : '<div class="muted">Chưa đủ dữ liệu tốc độ duyệt.</div>';
+
+      const pw = r.pendingWatchlist || [];
+      document.getElementById('pendingWatch').innerHTML = pw.length
+        ? pw.map((x) => `<div style="display:flex;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05)"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(x.group_name)}</b> · <span class="muted">${esc(x.title)}</span></span><span style="white-space:nowrap;font-weight:700;color:${x.over_12h ? 'var(--red)' : x.age_hours >= 6 ? 'var(--yellow)' : 'var(--green)'}">${x.age_hours}h ${x.over_12h ? '⚠️>12h' : ''}</span></div>`).join('')
+        : '<div class="muted">Không có bài nào đang treo pending.</div>';
+
+      const tp = r.todayPublishedList || [];
+      document.getElementById('todayPubs').innerHTML = tp.length
+        ? tp.map((x) => `<div style="background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:8px"><b style="color:var(--green)">${esc(x.group_name)}</b><div class="muted" style="margin:3px 0">${esc(x.title)}</div><div style="display:flex;justify-content:space-between"><span>👍 ${x.reactions} · 💬 ${x.comments}</span>${x.fb_post_url ? `<a href="${esc(x.fb_post_url)}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:700">Mở FB ↗</a>` : ''}</div></div>`).join('')
+        : '<div class="muted">Chưa có bài nào lên thành công trong ngày này.</div>';
+
+      const gs = r.groups || [];
+      document.getElementById('grpCount').textContent = `${gs.length} group`;
+      document.getElementById('groupsBody').innerHTML = gs.map((g) => {
+        const kc = g.remaining === 0 ? 'var(--green)' : g.remaining <= 2 ? 'var(--yellow)' : 'var(--ink)';
+        const speed = g.approval_mode === 'AUTO_APPROVE' ? 'Auto' : (g.avg_approval_hours ? g.avg_approval_hours + 'h' : '—');
+        const rate = typeof g.approval_rate === 'number' ? g.approval_rate + '%' : '—';
+        return `<tr>
+          <td><b>${esc(g.group_name)}</b></td>
+          <td>${esc(g.tier)}</td>
+          <td style="color:var(--green);font-weight:700">${g.published}</td>
+          <td style="color:var(--yellow)">${g.pending}</td>
+          <td style="color:${kc};font-weight:700">${g.used}/${g.daily_limit} ${g.remaining > 0 ? `(-${g.remaining})` : '✔'}</td>
+          <td>${speed}</td>
+          <td>${rate}</td>
+          <td>${esc(g.behavior_label || '—')}</td>
+        </tr>`;
+      }).join('');
+    }
+    async function load() {
       const u = document.getElementById('updatedAt');
       const btn = document.getElementById('btnReload');
       if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang tải…'; }
@@ -88,72 +152,26 @@
         if (!res.ok) throw new Error('Không đọc được Supabase (HTTP ' + res.status + ')');
         const rows = await res.json();
         if (!Array.isArray(rows) || !rows[0]?.payload) throw new Error('Chưa có dữ liệu trên Supabase (hãy bấm Đẩy lên Mobile từ Studio)');
-        const r = rows[0].payload;
-        const s = r.summary || {};
-        document.getElementById('title').textContent = `🥑 Bé Bơ · Báo Cáo ${r.date || ''}`;
-        const ts = (rows[0].updated_at || r.syncedAt) ? new Date(rows[0].updated_at || r.syncedAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : '—';
-        u.textContent = `Cập nhật realtime: ${ts} VN`;
-
-        const pct = s.totalTarget ? Math.round((s.totalDone / s.totalTarget) * 100) : 0;
-        document.getElementById('kpis').innerHTML = [
-          ['✅ Đã duyệt', `${s.published || 0}${s.publishedAll ? ` (Tổng ${s.publishedAll})` : ''}`, 'var(--green)'],
-          ['⏳ Pending', `${s.pending || 0}${s.pendingOver12h ? ` (${s.pendingOver12h} >12h)` : ''}`, 'var(--yellow)'],
-          ['🕒 Chưa post', s.scheduled || 0, 'var(--blue)'],
-          ['❌ Từ chối', s.rejected || 0, 'var(--red)'],
-          ['🔥 Tương tác', `👍 ${s.reactions || 0} · 💬 ${s.comments || 0}`, '#bef264'],
-          ['🎯 KPI ngày', `${s.totalDone || 0}/${s.totalTarget || 0} (${pct}%)`, 'var(--accent)']
-        ].map(([l, v, c]) => `<div class="kpi"><small>${l}</small><strong style="color:${c}">${v}</strong></div>`).join('');
-
-        const rec = r.recommendations || {};
-        const boost = (rec.boostGroups || []).map((g) => `<div>• <b>${esc(g.group_name)}</b> (${esc(g.tier)}) — thiếu <b style="color:var(--accent)">${g.remaining}</b></div>`).join('') || '<div class="muted">Đã đủ KPI các group chính.</div>';
-        const slow = (rec.slowGroups || []).map((g) => `<div>• <b>${esc(g.group_name)}</b> — treo ${g.stalled_12h} · từ chối ${g.rejected}</div>`).join('') || '<div class="muted">Không có group treo >12h.</div>';
-        const need = Math.ceil((s.totalGap || 0) / 6);
-        const win = `<div>• Kho Win chưa đăng: <b style="color:#bef264">${s.freshWinCount || 0} bài</b></div><div>• Thiếu: <b>${s.totalGap || 0} lượt</b> (~<b>${need}</b> bài × 6 group)</div>`;
-        document.getElementById('recs').innerHTML = `
-          <div class="rec" style="background:rgba(163,230,53,.07);border:1px solid rgba(163,230,53,.28)"><b style="color:#bef264;display:block;margin-bottom:5px">⚡ Nên bơm bài ngay</b>${boost}</div>
-          <div class="rec" style="background:rgba(250,204,21,.07);border:1px solid rgba(250,204,21,.28)"><b style="color:var(--yellow);display:block;margin-bottom:5px">🐢 Group chậm / Cần giảm tải</b>${slow}</div>
-          <div class="rec" style="background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.28)"><b style="color:var(--blue);display:block;margin-bottom:5px">📦 Cân đối kho Win</b>${win}</div>
-        `;
-
-        const fg = r.fastGroups || [];
-        document.getElementById('fastGroups').innerHTML = fg.length
-          ? fg.map((g, i) => `<div style="display:flex;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05)"><span><b>#${i + 1} ${esc(g.group_name)}</b></span><span style="white-space:nowrap;color:var(--green)">${g.avg_approval_hours ? g.avg_approval_hours + 'h' : 'Auto'} · ${typeof g.approval_rate === 'number' ? g.approval_rate + '%' : '—'} · 💬${g.avg_live_cmts ?? 0}</span></div>`).join('')
-          : '<div class="muted">Chưa đủ dữ liệu tốc độ duyệt.</div>';
-
-        const pw = r.pendingWatchlist || [];
-        document.getElementById('pendingWatch').innerHTML = pw.length
-          ? pw.map((x) => `<div style="display:flex;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05)"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(x.group_name)}</b> · <span class="muted">${esc(x.title)}</span></span><span style="white-space:nowrap;font-weight:700;color:${x.over_12h ? 'var(--red)' : x.age_hours >= 6 ? 'var(--yellow)' : 'var(--green)'}">${x.age_hours}h ${x.over_12h ? '⚠️>12h' : ''}</span></div>`).join('')
-          : '<div class="muted">Không có bài nào đang treo pending.</div>';
-
-        const tp = r.todayPublishedList || [];
-        document.getElementById('todayPubs').innerHTML = tp.length
-          ? tp.map((x) => `<div style="background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:8px"><b style="color:var(--green)">${esc(x.group_name)}</b><div class="muted" style="margin:3px 0">${esc(x.title)}</div><div style="display:flex;justify-content:space-between"><span>👍 ${x.reactions} · 💬 ${x.comments}</span>${x.fb_post_url ? `<a href="${esc(x.fb_post_url)}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:700">Mở FB ↗</a>` : ''}</div></div>`).join('')
-          : '<div class="muted">Chưa có bài nào lên thành công hôm nay.</div>';
-
-        const gs = r.groups || [];
-        document.getElementById('grpCount').textContent = `${gs.length} group`;
-        document.getElementById('groupsBody').innerHTML = gs.map((g) => {
-          const kc = g.remaining === 0 ? 'var(--green)' : g.remaining <= 2 ? 'var(--yellow)' : 'var(--ink)';
-          const speed = g.avg_approval_hours ? g.avg_approval_hours + 'h' : (g.approval_mode === 'AUTO_APPROVE' ? 'Auto' : '—');
-          const rate = typeof g.approval_rate === 'number' ? g.approval_rate + '%' : '—';
-          return `<tr>
-            <td><b>${esc(g.group_name)}</b></td>
-            <td>${esc(g.tier)}</td>
-            <td style="color:var(--green);font-weight:700">${g.published}</td>
-            <td style="color:var(--yellow)">${g.pending}</td>
-            <td style="color:${kc};font-weight:700">${g.used}/${g.daily_limit} ${g.remaining > 0 ? `(-${g.remaining})` : '✔'}</td>
-            <td>${speed}</td>
-            <td>${rate}</td>
-            <td>${esc(g.behavior_label || '—')}</td>
-          </tr>`;
-        }).join('');
+        cachedRoot = { payload: rows[0].payload, updated_at: rows[0].updated_at };
+        const view = activeDay === 'yesterday' && cachedRoot.payload.yesterday ? cachedRoot.payload.yesterday : cachedRoot.payload;
+        renderReport(view, cachedRoot.updated_at);
       } catch (e) {
         u.textContent = '⚠️ ' + (e.message || e);
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = '🔄 Làm mới'; }
       }
     }
-    document.getElementById('btnReload').addEventListener('click', () => load(true));
+    const switchDay = (d) => {
+      activeDay = d;
+      document.getElementById('btnDayToday').style.color = d === 'today' ? 'var(--accent)' : 'var(--ink)';
+      document.getElementById('btnDayToday').style.borderColor = d === 'today' ? 'var(--accent)' : 'var(--line)';
+      document.getElementById('btnDayYest').style.color = d === 'yesterday' ? 'var(--accent)' : 'var(--ink)';
+      document.getElementById('btnDayYest').style.borderColor = d === 'yesterday' ? 'var(--accent)' : 'var(--line)';
+      if (cachedRoot) renderReport(d === 'yesterday' && cachedRoot.payload.yesterday ? cachedRoot.payload.yesterday : cachedRoot.payload, cachedRoot.updated_at);
+    };
+    document.getElementById('btnDayToday').addEventListener('click', () => switchDay('today'));
+    document.getElementById('btnDayYest').addEventListener('click', () => switchDay('yesterday'));
+    document.getElementById('btnReload').addEventListener('click', load);
     load();
   </script>
 </body>
