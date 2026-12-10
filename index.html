@@ -115,7 +115,7 @@
 
         const fg = r.fastGroups || [];
         document.getElementById('fastGroups').innerHTML = fg.length
-          ? fg.map((g, i) => `<div style="display:flex;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05)"><span><b>#${i + 1} ${esc(g.group_name)}</b></span><span style="white-space:nowrap;color:var(--green)">${g.avg_approval_hours ? g.avg_approval_hours + 'h' : 'Auto'} · ${g.approval_rate !== null ? g.approval_rate + '%' : '—'} · 💬${g.avg_live_cmts}</span></div>`).join('')
+          ? fg.map((g, i) => `<div style="display:flex;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05)"><span><b>#${i + 1} ${esc(g.group_name)}</b></span><span style="white-space:nowrap;color:var(--green)">${g.avg_approval_hours ? g.avg_approval_hours + 'h' : 'Auto'} · ${typeof g.approval_rate === 'number' ? g.approval_rate + '%' : '—'} · 💬${g.avg_live_cmts ?? 0}</span></div>`).join('')
           : '<div class="muted">Chưa đủ dữ liệu tốc độ duyệt.</div>';
 
         const pw = r.pendingWatchlist || [];
@@ -133,7 +133,7 @@
         document.getElementById('groupsBody').innerHTML = gs.map((g) => {
           const kc = g.remaining === 0 ? 'var(--green)' : g.remaining <= 2 ? 'var(--yellow)' : 'var(--ink)';
           const speed = g.avg_approval_hours ? g.avg_approval_hours + 'h' : (g.approval_mode === 'AUTO_APPROVE' ? 'Auto' : '—');
-          const rate = g.approval_rate !== null ? g.approval_rate + '%' : '—';
+          const rate = typeof g.approval_rate === 'number' ? g.approval_rate + '%' : '—';
           return `<tr>
             <td><b>${esc(g.group_name)}</b></td>
             <td>${esc(g.tier)}</td>
