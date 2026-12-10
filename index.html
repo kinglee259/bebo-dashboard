@@ -1,138 +1,117 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>BeBo</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🥑%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./style.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>🥑 Bé Bơ Studio · Báo Cáo &amp; KPI Mobile</title>
+  <style>
+    :root{--bg:#0b0d12;--card:#141720;--line:rgba(255,255,255,.09);--ink:#f4f4f5;--muted:#a1a1aa;--accent:#a3e635;--green:#86efac;--yellow:#fde047;--blue:#7dd3fc;--red:#fca5a5}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:12px;max-width:980px;margin:0 auto;font-size:13px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .top h1{margin:0;font-size:16px;color:var(--accent)}
+    .btn{background:#1e2330;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer}
+    .btn:active{transform:scale(.97)}
+    .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+    @media(min-width:720px){.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}}
+    .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+    .kpi small{display:block;font-size:10.5px;color:var(--muted)}
+    .kpi strong{display:block;font-size:17px;margin-top:3px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
+    .card h2{margin:0 0 8px;font-size:13.5px;color:var(--accent);display:flex;justify-content:space-between;align-items:center}
+    .recs{display:grid;grid-template-columns:1fr;gap:8px}
+    @media(min-width:720px){.recs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    .rec{border-radius:12px;padding:10px;font-size:12px;line-height:1.45}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th{text-align:left;color:var(--muted);font-size:11px;padding:6px 5px;border-bottom:1px solid var(--line)}
+    td{padding:7px 5px;border-bottom:1px solid rgba(255,255,255,.05)}
+    .muted{color:var(--muted);font-size:11px}
+    .pill{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700}
+  </style>
 </head>
 <body>
-  <div class="app">
-    <header class="topbar">
-      <div>
-        <nav class="breadcrumb brand-home" aria-label="Brand"><a href="./index.html">🥑 BeBo 🥑</a></nav>
-      </div>
-      <div class="top-actions">
-        <details class="nav-menu">
-          <summary aria-label="Open navigation" title="Menu">☰</summary>
-          <nav>
-            <a href="./index.html">Home</a>
-            <a href="./posts.html">Report</a>
-            <a href="./report.html">Metrics</a>
-            <a href="./analysis.html">Phân tích</a>
-            <a href="./todo.html">Todo</a>
-            <a href="./new-groups.html">Group mới</a>
-            <a href="./crawled-feed.html">🥑 Viral Feed</a>
-          </nav>
-        </details>
-      </div>
-    </header>
-
-    <main>
-      <section class="hero-row home-kpi-toolbar">
-        <div class="home-day-actions">
-          <div class="tabs" role="tablist">
-            <button class="tab active" data-day="today">Today</button>
-            <button class="tab" data-day="yesterday">Yesterday</button>
-            <button class="tab" data-day="y-1">Y-1</button>
-          </div>
-          <a class="home-todo-link" href="./todo.html" title="Open today's suggestion engine">Todo <span>→</span></a>
-        </div>
-        <div class="home-kpi-meta">
-          <div id="dateLabel" class="date-label"></div>
-          <div class="kpi-copy">Daily KPI: <strong id="kpiRange">3 posts / group</strong></div>
-        </div>
-      </section>
-
-      <section class="cards-grid">
-        <article class="card clickable-card" id="postsCard" title="View posts for this day">
-          <span>Posts</span><strong id="postsCount">—</strong><small id="postsGoal">—</small>
-        </article>
-        <article class="card"><span>Groups posted</span><strong id="groupsPosted">—</strong><small id="groupsRemaining">—</small></article>
-        <article class="card"><span>Groups at minimum KPI</span><strong id="groupsAtKpi">—</strong><small id="groupsAtKpiPct">—</small></article>
-        <article class="card"><span>Posts still needed</span><strong id="postsNeeded">—</strong><small id="postsNeededHint">to reach minimum KPI</small></article>
-      </section>
-
-      <section class="progress-panel">
-        <div class="progress-head"><span>Minimum daily posting KPI</span><strong id="progressText">—</strong></div>
-        <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
-      </section>
-
-      <div class="home-ops-grid">
-        <section class="list-panel" id="groupsPanel">
-          <div class="list-head list-head-legend">
-            <div class="legend"><span class="dot auto"></span> Auto <span class="dot manual"></span> Manual <span class="dot unknown"></span> Unknown</div>
-          </div>
-          <div class="tier-block tier-block-priority">
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Group</th><th>Approval</th><th>Posts</th><th>Status</th></tr></thead>
-                <tbody id="priorityRows"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="tier-block tier-block-signal">
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Group</th><th>Approval</th><th>Posts</th><th>Status</th></tr></thead>
-                <tbody id="signalRows"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="tier-block tier-block-follow">
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Group</th><th>Approval</th><th>Posts</th><th>Status</th></tr></thead>
-                <tbody id="followRows"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <section class="paused-panel" aria-label="Paused groups">
-            <div class="paused-panel-head">
-              <div>
-                <span class="paused-kicker">FOLLOW SAU</span>
-                <h2>Group tạm dừng</h2>
-              </div>
-              <span class="paused-note">Không tính KPI / tổng group</span>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Group</th><th>Approval</th><th>Posts</th><th>Status</th><th></th></tr></thead>
-                <tbody id="pausedRows"></tbody>
-              </table>
-            </div>
-          </section>
-        </section>
-
-
-        <aside class="growth-panel" aria-label="Daily group growth">
-          <section class="growth-block growth-new">
-            <div class="growth-head">
-              <div><span class="growth-kicker">GROWTH</span><h2>Group mới hôm nay</h2></div>
-              <strong id="newGroupProgressText">0 / 5</strong>
-            </div>
-            <div class="growth-progress-track"><div id="newGroupProgressBar" class="growth-progress-bar"></div></div>
-            <div id="newGroupsList" class="growth-group-list"></div>
-          </section>
-
-          <section class="growth-block">
-            <div class="growth-subhead"><h3>Group cần chú ý</h3><span>tối đa 3</span></div>
-            <div id="growthAttention" class="growth-attention-list"></div>
-          </section>
-
-          <section class="growth-block growth-checklist-block">
-            <div class="growth-subhead"><h3>Checklist hôm nay</h3><span>tự cập nhật</span></div>
-            <div id="growthChecklist" class="growth-checklist"></div>
-          </section>
-        </aside>
-      </div>
-    </main>
+  <div class="top">
+    <div>
+      <h1 id="title">🥑 Bé Bơ Studio · Báo Cáo &amp; KPI</h1>
+      <div id="updatedAt" class="muted">Đang tải dữ liệu...</div>
+    </div>
+    <button class="btn" id="btnReload" type="button">🔄 Làm mới</button>
   </div>
 
-  <script type="module" src="./app.js"></script>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="card">
+    <h2>🎯 Đề Xuất Hành Động Ngay</h2>
+    <div class="recs" id="recs"></div>
+  </div>
+
+  <div class="card">
+    <h2><span>📋 KPI Từng Group (Thiếu KPI xếp trước)</span><span id="grpCount" class="muted"></span></h2>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr><th>Group</th><th>Tier</th><th>Duyệt</th><th>Pend</th><th>Chờ</th><th>KPI</th><th>Trạng thái</th></tr>
+        </thead>
+        <tbody id="groupsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    async function load() {
+      const u = document.getElementById('updatedAt');
+      try {
+        const res = await fetch('./studio-snapshot.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('Chưa có file studio-snapshot.json (hãy bấm Đẩy lên Mobile từ Studio)');
+        const r = await res.json();
+        const s = r.summary || {};
+        document.getElementById('title').textContent = `🥑 Bé Bơ · Báo Cáo ${r.date || ''}`;
+        const ts = r.syncedAt ? new Date(r.syncedAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : '—';
+        u.textContent = `Cập nhật lúc: ${ts} VN`;
+
+        const pct = s.totalTarget ? Math.round((s.totalDone / s.totalTarget) * 100) : 0;
+        document.getElementById('kpis').innerHTML = [
+          ['✅ Đã duyệt', s.published || 0, 'var(--green)'],
+          ['⏳ Pending', s.pending || 0, 'var(--yellow)'],
+          ['🕒 Chưa post', s.scheduled || 0, 'var(--blue)'],
+          ['❌ Từ chối', s.rejected || 0, 'var(--red)'],
+          ['🔥 Tương tác', `👍 ${s.reactions || 0} · 💬 ${s.comments || 0}`, '#bef264'],
+          ['🎯 KPI ngày', `${s.totalDone || 0}/${s.totalTarget || 0} (${pct}%)`, 'var(--accent)']
+        ].map(([l, v, c]) => `<div class="kpi"><small>${l}</small><strong style="color:${c}">${v}</strong></div>`).join('');
+
+        const rec = r.recommendations || {};
+        const boost = (rec.boostGroups || []).map((g) => `<div>• <b>${esc(g.group_name)}</b> (${esc(g.tier)}) — thiếu <b style="color:var(--accent)">${g.remaining}</b></div>`).join('') || '<div class="muted">Đã đủ KPI các group chính.</div>';
+        const slow = (rec.slowGroups || []).map((g) => `<div>• <b>${esc(g.group_name)}</b> — treo ${g.stalled_12h} · từ chối ${g.rejected}</div>`).join('') || '<div class="muted">Không có group treo >12h.</div>';
+        const need = Math.ceil((s.totalGap || 0) / 6);
+        const win = `<div>• Kho Win chưa đăng: <b style="color:#bef264">${s.freshWinCount || 0} bài</b></div><div>• Thiếu: <b>${s.totalGap || 0} lượt</b> (~<b>${need}</b> bài × 6 group)</div>`;
+        document.getElementById('recs').innerHTML = `
+          <div class="rec" style="background:rgba(163,230,53,.07);border:1px solid rgba(163,230,53,.28)"><b style="color:#bef264;display:block;margin-bottom:5px">⚡ Nên bơm bài ngay</b>${boost}</div>
+          <div class="rec" style="background:rgba(250,204,21,.07);border:1px solid rgba(250,204,21,.28)"><b style="color:var(--yellow);display:block;margin-bottom:5px">🐢 Group chậm / Cần giảm tải</b>${slow}</div>
+          <div class="rec" style="background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.28)"><b style="color:var(--blue);display:block;margin-bottom:5px">📦 Cân đối kho Win</b>${win}</div>
+        `;
+
+        const gs = r.groups || [];
+        document.getElementById('grpCount').textContent = `${gs.length} group`;
+        document.getElementById('groupsBody').innerHTML = gs.map((g) => {
+          const st = g.quality_tier === 'FAST_APPROVED' ? '<span style="color:var(--green);font-weight:700">⚡ Nhanh</span>' : g.quality_tier === 'PENDING_12H_STALLED' ? '<span style="color:var(--red);font-weight:700">🐢 Chậm</span>' : '<span class="muted">✅ Ổn</span>';
+          const kc = g.remaining === 0 ? 'var(--green)' : g.remaining <= 2 ? 'var(--yellow)' : 'var(--ink)';
+          return `<tr>
+            <td><b>${esc(g.group_name)}</b></td>
+            <td>${esc(g.tier)}</td>
+            <td style="color:var(--green);font-weight:700">${g.published}</td>
+            <td style="color:var(--yellow)">${g.pending}</td>
+            <td style="color:var(--blue)">${g.scheduled}</td>
+            <td style="color:${kc};font-weight:700">${g.used}/${g.daily_limit} ${g.remaining > 0 ? `(-${g.remaining})` : '✔'}</td>
+            <td>${st}</td>
+          </tr>`;
+        }).join('');
+      } catch (e) {
+        u.textContent = '⚠️ ' + (e.message || e);
+      }
+    }
+    document.getElementById('btnReload').addEventListener('click', load);
+    load();
+  </script>
 </body>
 </html>
