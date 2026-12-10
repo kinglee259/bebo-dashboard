@@ -58,17 +58,24 @@
   </div>
 
   <script>
+    const SUPABASE_URL = 'https://jsovbthxszhvtnbbvmip.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_e4RshVveMhEGfOaPbo_oBA_M7jTFPFG';
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     async function load() {
       const u = document.getElementById('updatedAt');
       try {
-        const res = await fetch('./studio-snapshot.json?t=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) throw new Error('Chưa có file studio-snapshot.json (hãy bấm Đẩy lên Mobile từ Studio)');
-        const r = await res.json();
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/studio_snapshots?id=eq.daily_report&select=payload,updated_at`, {
+          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('Không đọc được Supabase (HTTP ' + res.status + ')');
+        const rows = await res.json();
+        if (!Array.isArray(rows) || !rows[0]?.payload) throw new Error('Chưa có dữ liệu trên Supabase (hãy bấm Đẩy lên Mobile từ Studio)');
+        const r = rows[0].payload;
         const s = r.summary || {};
         document.getElementById('title').textContent = `🥑 Bé Bơ · Báo Cáo ${r.date || ''}`;
-        const ts = r.syncedAt ? new Date(r.syncedAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : '—';
-        u.textContent = `Cập nhật lúc: ${ts} VN`;
+        const ts = (rows[0].updated_at || r.syncedAt) ? new Date(rows[0].updated_at || r.syncedAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : '—';
+        u.textContent = `Cập nhật realtime: ${ts} VN`;
 
         const pct = s.totalTarget ? Math.round((s.totalDone / s.totalTarget) * 100) : 0;
         document.getElementById('kpis').innerHTML = [
