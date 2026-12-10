@@ -46,11 +46,26 @@
   </div>
 
   <div class="card">
-    <h2><span>📋 KPI Từng Group (Thiếu KPI xếp trước)</span><span id="grpCount" class="muted"></span></h2>
+    <h2>⚡ Top Group Duyệt Nhanh &amp; Hành Vi 12h</h2>
+    <div id="fastGroups" style="font-size:12px;line-height:1.55"></div>
+  </div>
+
+  <div class="card">
+    <h2>⏳ Watchlist Pending (Theo dõi mốc 12h)</h2>
+    <div id="pendingWatch" style="font-size:12px;line-height:1.5"></div>
+  </div>
+
+  <div class="card">
+    <h2>🏆 Bài Đã Lên Hôm Nay</h2>
+    <div id="todayPubs" style="display:grid;grid-template-columns:1fr;gap:8px;font-size:12px"></div>
+  </div>
+
+  <div class="card">
+    <h2><span>📋 KPI &amp; Hành Vi Từng Group</span><span id="grpCount" class="muted"></span></h2>
     <div style="overflow-x:auto">
       <table>
         <thead>
-          <tr><th>Group</th><th>Tier</th><th>Duyệt</th><th>Pend</th><th>Chờ</th><th>KPI</th><th>Trạng thái</th></tr>
+          <tr><th>Group</th><th>Tier</th><th>Duyệt</th><th>Pend</th><th>KPI</th><th>TB duyệt</th><th>Tỷ lệ</th><th>Hành vi</th></tr>
         </thead>
         <tbody id="groupsBody"></tbody>
       </table>
@@ -98,19 +113,36 @@
           <div class="rec" style="background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.28)"><b style="color:var(--blue);display:block;margin-bottom:5px">📦 Cân đối kho Win</b>${win}</div>
         `;
 
+        const fg = r.fastGroups || [];
+        document.getElementById('fastGroups').innerHTML = fg.length
+          ? fg.map((g, i) => `<div style="display:flex;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05)"><span><b>#${i + 1} ${esc(g.group_name)}</b></span><span style="white-space:nowrap;color:var(--green)">${g.avg_approval_hours ? g.avg_approval_hours + 'h' : 'Auto'} · ${g.approval_rate !== null ? g.approval_rate + '%' : '—'} · 💬${g.avg_live_cmts}</span></div>`).join('')
+          : '<div class="muted">Chưa đủ dữ liệu tốc độ duyệt.</div>';
+
+        const pw = r.pendingWatchlist || [];
+        document.getElementById('pendingWatch').innerHTML = pw.length
+          ? pw.map((x) => `<div style="display:flex;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05)"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(x.group_name)}</b> · <span class="muted">${esc(x.title)}</span></span><span style="white-space:nowrap;font-weight:700;color:${x.over_12h ? 'var(--red)' : x.age_hours >= 6 ? 'var(--yellow)' : 'var(--green)'}">${x.age_hours}h ${x.over_12h ? '⚠️>12h' : ''}</span></div>`).join('')
+          : '<div class="muted">Không có bài nào đang treo pending.</div>';
+
+        const tp = r.todayPublishedList || [];
+        document.getElementById('todayPubs').innerHTML = tp.length
+          ? tp.map((x) => `<div style="background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:8px"><b style="color:var(--green)">${esc(x.group_name)}</b><div class="muted" style="margin:3px 0">${esc(x.title)}</div><div style="display:flex;justify-content:space-between"><span>👍 ${x.reactions} · 💬 ${x.comments}</span>${x.fb_post_url ? `<a href="${esc(x.fb_post_url)}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:700">Mở FB ↗</a>` : ''}</div></div>`).join('')
+          : '<div class="muted">Chưa có bài nào lên thành công hôm nay.</div>';
+
         const gs = r.groups || [];
         document.getElementById('grpCount').textContent = `${gs.length} group`;
         document.getElementById('groupsBody').innerHTML = gs.map((g) => {
-          const st = g.quality_tier === 'FAST_APPROVED' ? '<span style="color:var(--green);font-weight:700">⚡ Nhanh</span>' : g.quality_tier === 'PENDING_12H_STALLED' ? '<span style="color:var(--red);font-weight:700">🐢 Chậm</span>' : '<span class="muted">✅ Ổn</span>';
           const kc = g.remaining === 0 ? 'var(--green)' : g.remaining <= 2 ? 'var(--yellow)' : 'var(--ink)';
+          const speed = g.avg_approval_hours ? g.avg_approval_hours + 'h' : (g.approval_mode === 'AUTO_APPROVE' ? 'Auto' : '—');
+          const rate = g.approval_rate !== null ? g.approval_rate + '%' : '—';
           return `<tr>
             <td><b>${esc(g.group_name)}</b></td>
             <td>${esc(g.tier)}</td>
             <td style="color:var(--green);font-weight:700">${g.published}</td>
             <td style="color:var(--yellow)">${g.pending}</td>
-            <td style="color:var(--blue)">${g.scheduled}</td>
             <td style="color:${kc};font-weight:700">${g.used}/${g.daily_limit} ${g.remaining > 0 ? `(-${g.remaining})` : '✔'}</td>
-            <td>${st}</td>
+            <td>${speed}</td>
+            <td>${rate}</td>
+            <td>${esc(g.behavior_label || '—')}</td>
           </tr>`;
         }).join('');
       } catch (e) {
