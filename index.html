@@ -124,7 +124,10 @@
 
       const gs = r.groups || [];
       document.getElementById('grpCount').textContent = `${gs.length} group`;
-      document.getElementById('groupsBody').innerHTML = gs.map((g) => {
+      const lv1 = gs.filter((g) => g.daily_limit >= 15);
+      const lv2 = gs.filter((g) => g.daily_limit >= 10 && g.daily_limit < 15);
+      const lv3 = gs.filter((g) => g.daily_limit < 10);
+      const renderRow = (g) => {
         const kc = g.remaining === 0 ? 'var(--green)' : g.remaining <= 2 ? 'var(--yellow)' : 'var(--ink)';
         const speed = g.approval_mode === 'AUTO_APPROVE' ? 'Auto' : (g.avg_approval_hours ? g.avg_approval_hours + 'h' : '—');
         const rate = typeof g.approval_rate === 'number' ? g.approval_rate + '%' : '—';
@@ -138,7 +141,13 @@
           <td>${rate}</td>
           <td>${esc(g.behavior_label || '—')}</td>
         </tr>`;
-      }).join('');
+      };
+      const renderSec = (title, col, list) => !list.length ? '' :
+        `<tr><td colspan="8" style="padding:8px 5px 4px;font-weight:800;font-size:11px;color:${col};background:rgba(255,255,255,.04)">${title} (${list.length})</td></tr>` + list.map(renderRow).join('');
+      document.getElementById('groupsBody').innerHTML =
+        renderSec('🏆 CẤP 1 · GROUP XỊN (15/ngày)', 'var(--accent)', lv1) +
+        renderSec('✅ CẤP 2 · GROUP KHÁ (10/ngày)', 'var(--blue)', lv2) +
+        renderSec('🐢 CẤP 3 · CẦM CHỪNG / WATCH (4/ngày)', 'var(--yellow)', lv3);
     }
     async function load() {
       const u = document.getElementById('updatedAt');
