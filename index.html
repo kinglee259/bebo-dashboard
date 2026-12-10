@@ -114,7 +114,7 @@
 
       const pw = r.pendingWatchlist || [];
       document.getElementById('pendingWatch').innerHTML = pw.length
-        ? pw.map((x) => `<div style="display:flex;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05)"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(x.group_name)}</b> · <span class="muted">${esc(x.title)}</span></span><span style="white-space:nowrap;font-weight:700;color:${x.over_12h ? 'var(--red)' : x.age_hours >= 6 ? 'var(--yellow)' : 'var(--green)'}">${x.age_hours}h ${x.over_12h ? '⚠️>12h' : ''}</span></div>`).join('')
+        ? pw.map((x) => `<div style="display:flex;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05)"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(x.group_name)}</b> · <span class="muted">${esc(x.title)}</span></span><span style="white-space:nowrap;font-weight:700;color:${x.over_12h ? 'var(--red)' : (x.us_wait_hours ?? x.age_hours) >= 3 ? 'var(--yellow)' : 'var(--green)'}">${x.us_wait_hours ?? x.age_hours}h Mỹ ${x.over_12h ? '⚠️>6h' : ''}</span></div>`).join('')
         : '<div class="muted">Không có bài nào đang treo pending.</div>';
 
       const tp = r.todayPublishedList || [];
